@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario: Formato en Word</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2230;
+    --border: #30363d;
+    --accent: #1e8cff;
+    --accent2: #00d8a8;
+    --accent3: #ff6b6b;
+    --gold: #f0b429;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --correct: #238636;
+    --correct-bg: #0d2818;
+    --wrong: #da3633;
+    --wrong-bg: #2d0f0f;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse, rgba(30,140,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -20%;
+    right: -10%;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(ellipse, rgba(0,216,168,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease;
+  }
+  .header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 18px;
+    border-radius: 50px;
+    margin-bottom: 18px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.15;
+    background: linear-gradient(135deg, #e6edf3 30%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+  }
+
+  /* ─── TABS ─── */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 36px;
+    background: var(--surface);
+    padding: 6px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: transparent;
+    color: var(--muted);
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent), #0070d8);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(30,140,255,0.3);
+  }
+  .tab-btn:hover:not(.active) {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  /* ─── SECTIONS ─── */
+  .section { display: none; animation: fadeUp 0.4s ease; }
+  .section.active { display: block; }
+
+  /* ─── STUDY GUIDE ─── */
+  .lesson-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+  }
+  .lesson-block:hover { box-shadow: 0 0 0 1px var(--accent), 0 8px 32px rgba(30,140,255,0.1); }
+  .lesson-header {
+    padding: 18px 24px;
+    background: linear-gradient(135deg, var(--surface2), var(--surface));
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .lesson-num {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+  .l3 .lesson-num { background: linear-gradient(135deg, var(--accent), #0070d8); }
+  .l4 .lesson-num { background: linear-gradient(135deg, var(--accent2), #00a882); color: #000; }
+  .lesson-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; }
+  .lesson-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    padding: 20px 24px;
+  }
+  .topic-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    transition: all 0.25s;
+  }
+  .topic-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .topic-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topic-card h4 span { font-size: 16px; }
+  .topic-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .topic-card ul li {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 3px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .topic-card ul li:last-child { border-bottom: none; }
+  .topic-card ul li::before { content: '→'; color: var(--accent2); flex-shrink: 0; font-size: 11px; margin-top: 1px; }
+
+  /* ─── QUIZ ─── */
+  .quiz-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+    animation: fadeUp 0.4s ease;
+  }
+  .progress-bar-wrap {
+    flex: 1;
+    min-width: 200px;
+    background: var(--surface);
+    border-radius: 50px;
+    height: 6px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 50px;
+    transition: width 0.5s ease;
+  }
+  .progress-text { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .score-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.4s ease;
+  }
+  .q-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 50px;
+    margin-bottom: 14px;
+  }
+  .tag-l3 { background: rgba(30,140,255,0.15); color: var(--accent); }
+  .tag-l4 { background: rgba(0,216,168,0.15); color: var(--accent2); }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(30,140,255,0.06);
+    transform: translateX(4px);
+  }
+  .option-btn:disabled { cursor: default; }
+  .option-btn .opt-letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 12px; flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+  }
+  .option-btn.correct .opt-letter {
+    background: var(--correct); border-color: var(--correct); color: #fff;
+  }
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+  }
+  .option-btn.wrong .opt-letter {
+    background: var(--wrong); border-color: var(--wrong); color: #fff;
+  }
+  .option-btn.dimmed { opacity: 0.4; }
+
+  .feedback-box {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeUp 0.3s ease; }
+  .feedback-box.ok { background: var(--correct-bg); border: 1px solid var(--correct); color: #4ade80; }
+  .feedback-box.nok { background: var(--wrong-bg); border: 1px solid var(--wrong); color: #f87171; }
+  .feedback-box strong { display: block; margin-bottom: 4px; }
+
+  .nav-btns {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0070d8);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(30,140,255,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(30,140,255,0.4); }
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: default; transform: none !important; }
+
+  /* ─── RESULTS ─── */
+  .results-screen { display: none; text-align: center; animation: fadeUp 0.5s ease; }
+  .results-screen.show { display: block; }
+  .result-circle {
+    width: 140px; height: 140px;
+    margin: 0 auto 28px;
+    border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .result-circle svg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    transform: rotate(-90deg);
+  }
+  .result-circle svg circle {
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+  .circle-bg { stroke: var(--surface2); }
+  .circle-fill { stroke: var(--accent2); transition: stroke-dasharray 1s ease; }
+  .result-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    position: relative; z-index: 1;
+  }
+  .result-label { font-size: 11px; color: var(--muted); position: relative; z-index: 1; }
+
+  .result-msg { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .result-sub { color: var(--muted); font-size: 15px; margin-bottom: 36px; }
+
+  .answers-review {
+    text-align: left;
+    margin-top: 40px;
+  }
+  .review-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .review-item .ri-q { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .review-item .ri-a {
+    font-size: 14px; font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ri-correct .ri-a { color: #4ade80; }
+  .ri-wrong .ri-a { color: #f87171; }
+  .ri-correct { border-color: var(--correct); }
+  .ri-wrong { border-color: var(--wrong); }
+  .ri-tag { font-size: 11px; padding: 2px 8px; border-radius: 50px; font-weight: 600; }
+  .ri-correct .ri-tag { background: var(--correct-bg); color: #4ade80; }
+  .ri-wrong .ri-tag { background: var(--wrong-bg); color: #f87171; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .topics-grid { grid-template-columns: 1fr; }
+    .nav-btns { flex-direction: column; }
+    .btn { width: 100%; text-align: center; }
+    .q-text { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">Microsoft Word · Lecciones 3 & 4</div>
+    <h1>Formato de Texto<br>y Documentos</h1>
+    <p>Cuestionario interactivo + Guía de estudio completa</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('guia')">📚 Guía de Estudio</button>
+    <button class="tab-btn" onclick="switchTab('quiz')">✏️ Cuestionario</button>
+  </div>
+
+  <!-- ══════════════ GUÍA DE ESTUDIO ══════════════ -->
+  <div class="section active" id="guia">
+
+    <!-- Lección 3 -->
+    <div class="lesson-block l3">
+      <div class="lesson-header">
+        <div class="lesson-num">3</div>
+        <div>
+          <div class="lesson-title">Aplicar formato a texto y párrafos</div>
+          <div class="lesson-sub">6 temas · Herramientas de formato avanzado</div>
+        </div>
+      </div>
+      <div class="topics-grid">
+
+        <div class="topic-card">
+          <h4><span>🔤</span> Aplicar formato a caracteres</h4>
+          <ul>
+            <li>Fuente, tamaño y color desde la pestaña Inicio</li>
+            <li>Negrita (Ctrl+N), Cursiva (Ctrl+K), Subrayado (Ctrl+S)</li>
+            <li>Tachado, superíndice y subíndice</li>
+            <li>Cambiar mayúsculas/minúsculas (Mayús+F3)</li>
+            <li>Efectos de texto y tipografía</li>
+            <li>Resaltar texto con color de marcador</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h4><span>↕️</span> Cambiar el espaciado</h4>
+          <ul>
+            <li>Interlineado: sencillo, 1.5, doble (Ctrl+1/5/2)</li>
+            <li>Espacio antes y después del párrafo (puntos)</li>
+            <li>Espaciado entre caracteres: expandido o comprimido</li>
+            <li>Configuración en cuadro de diálogo Párrafo</li>
+            <li>Quitar espacio después de párrafo</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h4><span>⇥</span> Establecer tabulaciones</h4>
+          <ul>
+            <li>Tipos: izquierda, derecha, centrada, decimal y barra</li>
+            <li>Configurar con la regla horizontal</li>
+            <li>Cuadro de diálogo Tabulaciones para precisión</li>
+            <li>Caracteres de relleno (guiones, puntos, líneas)</li>
+            <li>Eliminar y mover tabulaciones</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h4><span>🖌️</span> Usar Copiar formato</h4>
+          <ul>
+            <li>Botón "Copiar formato" en pestaña Inicio</li>
+            <li>Un clic: aplicar una vez; doble clic: múltiples veces</li>
+            <li>Atajo: Alt+Ctrl+C (copiar) / Alt+Ctrl+V (pegar)</li>
+            <li>Copia fuente, tamaño, color, interlineado y más</li>
+            <li>Presionar Esc para desactivar el modo de copia</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h4><span>🎨</span> Aplicar formato con estilos</h4>
+          <ul>
+            <li>Galería de estilos en la pestaña Inicio</li>
+            <li>Estilos: Título, Subtítulo, Encabezado 1-6, Normal</li>
+            <li>Crear, modificar y eliminar estilos personalizados</li>
+            <li>Panel "Estilos" con vista completa</li>
+            <li>Inspeccionar y borrar formato aplicado</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h4><span>📋</span> Organizar información de lista</h4>
+          <ul>
+            <li>Viñetas: círculos, cuadrados, flechas y personalizadas</li>
+            <li>Listas numeradas: 1,2,3 / a,b,c / i,ii,iii</li>
+            <li>Listas multinivel para jerarquías</li>
+            <li>Aumentar/reducir sangría con Tab / Mayús+Tab</li>
+            <li>Definir nuevo formato de viñeta o número</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Lección 4 -->
+    <div class="lesson-block l4">
+      <div class="lesson-header">
+        <div class="lesson-num">4</div>
+        <div>
+          <div class="lesson-title">Aplicar formato a documentos para impresión</div>
+          <div class="lesson-sub">5 temas · Diseño y presentación de página</div>
+        </div>
+      </div>
+      <div class="topics-grid">
+
+        <div class="topic-card">
+          <h4><span>📄</span> Modificar la configuración de página</h4>
+          <ul>
+            <li>Márgenes: Normal, Estrecho, Ancho y personalizados</li>
+            <li>Orientación: Vertical (Portrait) / Horizontal (Landscape)</li>
+            <li>Tamaño de papel: Carta, A4, Legal, etc.</li>
+            <li>Alineación vertical del texto en la página</li>
+            <li>Configuración en Diseño de página → Configurar página</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h4><span>✂️</span> Insertar saltos de página</h4>
+          <ul>
+            <li>Salto de página manual: Ctrl+Enter o Insertar → Saltos</li>
+            <li>Salto de sección: siguiente, continuo, par e impar</li>
+            <li>Ver saltos activando "Mostrar todo" (Ctrl+*)</li>
+            <li>Salto de columna dentro de texto en columnas</li>
+            <li>Controlar saltos con opciones de párrafo</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h4><span>▦</span> Trabajar con columnas</h4>
+          <ul>
+            <li>Diseño de página → Columnas → 1, 2, 3 o más</li>
+            <li>Columnas de ancho desigual y espaciado personalizado</li>
+            <li>Línea entre columnas para separación visual</li>
+            <li>Aplicar columnas a sección o todo el documento</li>
+            <li>Usar salto de columna para controlar el flujo</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h4><span>📑</span> Crear encabezados y pies de página</h4>
+          <ul>
+            <li>Insertar → Encabezado y pie de página</li>
+            <li>Galerías prediseñadas y opción en blanco</li>
+            <li>Número de página: inicio, fin, márgenes y posición actual</li>
+            <li>Encabezados diferentes: primera página, pares e impares</li>
+            <li>Vincular o desvincular entre secciones</li>
+          </ul>
+        </div>
+
+        <div class="topic-card">
+          <h4><span>🖼️</span> Trabajar con fondos de documento</h4>
+          <ul>
+            <li>Color de página desde Diseño → Color de página</li>
+            <li>Marca de agua: texto (Confidencial, Borrador) o imagen</li>
+            <li>Bordes de página: estilos, arte y color</li>
+            <li>Efectos de relleno: degradado, textura, trama, imagen</li>
+            <li>Los fondos de pantalla no se imprimen por defecto</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top: 32px;">
+      <button class="btn btn-primary" onclick="switchTab('quiz')">✏️ Iniciar Cuestionario →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ CUESTIONARIO ══════════════ -->
+  <div class="section" id="quiz">
+    <div id="quiz-content">
+      <div class="quiz-meta">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <span class="progress-text" id="progress-text">Pregunta 1 de 20</span>
+        <span class="score-chip" id="score-chip">⭐ 0</span>
+      </div>
+      <div id="question-container"></div>
+      <div class="nav-btns">
+        <button class="btn btn-ghost" id="btn-prev" onclick="prevQ()" disabled>← Anterior</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextQ()" disabled>Siguiente →</button>
+      </div>
+    </div>
+
+    <div class="results-screen" id="results">
+      <div class="result-circle">
+        <svg viewBox="0 0 140 140">
+          <circle class="circle-bg" cx="70" cy="70" r="62"></circle>
+          <circle class="circle-fill" id="circle-fill" cx="70" cy="70" r="62"
+            stroke-dasharray="0 390" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="result-num" id="result-num">0/20</div>
+        <div class="result-label">puntos</div>
+      </div>
+      <div class="result-msg" id="result-msg">¡Excelente!</div>
+      <div class="result-sub" id="result-sub">Has completado el cuestionario.</div>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="restartQuiz()">🔄 Repetir cuestionario</button>
+        <button class="btn btn-primary" onclick="switchTab('guia')">📚 Ver guía de estudio</button>
+      </div>
+
+      <div class="answers-review" id="answers-review">
+        <div class="review-title">Revisión de respuestas</div>
+        <div id="review-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  // ── LECCIÓN 3 ──
+  {
+    lesson: 3,
+    q: "¿Cuál es el atajo de teclado para aplicar negrita en Word?",
+    opts: ["Ctrl+B / Ctrl+N", "Ctrl+I", "Ctrl+U", "Alt+N"],
+    correct: 0,
+    explanation: "Ctrl+B (en inglés) o Ctrl+N (en español) aplica negrita al texto seleccionado."
+  },
+  {
+    lesson: 3,
+    q: "¿Qué herramienta permite copiar el formato de un texto y aplicarlo a otro?",
+    opts: ["Pegado especial", "Copiar formato (brocha)", "Inspeccionar estilos", "Formato de párrafo"],
+    correct: 1,
+    explanation: "El botón 'Copiar formato' (ícono de brocha) en la pestaña Inicio copia el formato visual de un texto."
+  },
+  {
+    lesson: 3,
+    q: "¿Qué hace un doble clic en el botón 'Copiar formato'?",
+    opts: ["Aplica formato solo una vez", "Permite aplicar el formato múltiples veces", "Elimina el formato del texto", "Abre el panel de estilos"],
+    correct: 1,
+    explanation: "Un doble clic en 'Copiar formato' activa el modo continuo, permitiéndote aplicar el mismo formato a varias selecciones hasta presionar Esc."
+  },
+  {
+    lesson: 3,
+    q: "¿Cuántos tipos de tabulación básicos ofrece Word?",
+    opts: ["2 (izquierda y derecha)", "3 (izquierda, centrada, decimal)", "5 (izquierda, derecha, centrada, decimal y barra)", "4 (izquierda, derecha, centrada, barra)"],
+    correct: 2,
+    explanation: "Word ofrece 5 tipos de tabulación: izquierda, derecha, centrada, decimal y barra."
+  },
+  {
+    lesson: 3,
+    q: "¿Cuál es el atajo de teclado para cambiar entre mayúsculas y minúsculas?",
+    opts: ["Ctrl+Mayús+A", "Mayús+F3", "Alt+F3", "Ctrl+Alt+C"],
+    correct: 1,
+    explanation: "Mayús+F3 alterna entre MAYÚSCULAS, minúsculas y Primera letra en mayúscula."
+  },
+  {
+    lesson: 3,
+    q: "Para crear una lista con sub-elementos (multinivel), ¿qué tecla aumenta el nivel de sangría?",
+    opts: ["Ctrl", "Alt", "Tab", "Mayús"],
+    correct: 2,
+    explanation: "Presionar Tab dentro de una lista aumenta el nivel de sangría, creando un sub-elemento."
+  },
+  {
+    lesson: 3,
+    q: "¿Dónde se encuentra la galería de estilos predefinidos en Word?",
+    opts: ["Pestaña Vista", "Pestaña Insertar", "Pestaña Inicio", "Pestaña Diseño"],
+    correct: 2,
+    explanation: "La galería de estilos (Título, Encabezado, Normal, etc.) se encuentra en la pestaña Inicio."
+  },
+  {
+    lesson: 3,
+    q: "¿Qué opción del espaciado de párrafo equivale a presionar Ctrl+2?",
+    opts: ["Interlineado sencillo", "Interlineado 1.5", "Interlineado doble", "Espacio mínimo"],
+    correct: 2,
+    explanation: "Ctrl+2 aplica interlineado doble. Ctrl+1 = sencillo, Ctrl+5 = 1.5 líneas."
+  },
+  {
+    lesson: 3,
+    q: "¿Cuál de los siguientes NO es un efecto de carácter disponible en Word?",
+    opts: ["Superíndice", "Subíndice", "Tachado", "Subrayado ondulado triple"],
+    correct: 3,
+    explanation: "Word ofrece superíndice, subíndice, tachado y varios tipos de subrayado, pero no 'subrayado ondulado triple'."
+  },
+  {
+    lesson: 3,
+    q: "¿Cómo se define un carácter de relleno en una tabulación?",
+    opts: ["Desde Formato → Fuente", "En el cuadro de diálogo Tabulaciones", "Desde el menú Insertar", "En Diseño de página"],
+    correct: 1,
+    explanation: "El cuadro de diálogo Tabulaciones (doble clic en la regla) permite definir caracteres de relleno como puntos, guiones o líneas."
+  },
+
+  // ── LECCIÓN 4 ──
+  {
+    lesson: 4,
+    q: "¿Cuál es el atajo de teclado para insertar un salto de página manual?",
+    opts: ["Alt+Enter", "Ctrl+Enter", "Mayús+Enter", "Ctrl+Mayús+P"],
+    correct: 1,
+    explanation: "Ctrl+Enter inserta un salto de página manual en la posición del cursor."
+  },
+  {
+    lesson: 4,
+    q: "¿Qué tipo de salto de sección inicia el nuevo contenido en la siguiente página impar?",
+    opts: ["Página siguiente", "Continuo", "Página par", "Página impar"],
+    correct: 3,
+    explanation: "El salto de sección 'Página impar' inicia la nueva sección en la siguiente página de número impar."
+  },
+  {
+    lesson: 4,
+    q: "¿Desde qué pestaña se accede a la configuración de márgenes de página?",
+    opts: ["Inicio", "Insertar", "Diseño de página / Disposición", "Vista"],
+    correct: 2,
+    explanation: "Los márgenes se configuran desde la pestaña 'Diseño de página' (o 'Disposición' en versiones recientes) → grupo Configurar página."
+  },
+  {
+    lesson: 4,
+    q: "¿Qué configuración permite tener un encabezado diferente solo en la primera página?",
+    opts: ["Encabezado vinculado", "Primera página diferente", "Páginas pares e impares", "Sección independiente"],
+    correct: 1,
+    explanation: "La opción 'Primera página diferente' en las herramientas de encabezado y pie de página permite un encabezado único en la primera página."
+  },
+  {
+    lesson: 4,
+    q: "¿Cuál de las siguientes orientaciones de página está disponible en Word?",
+    opts: ["Diagonal y horizontal", "Vertical (Portrait) y horizontal (Landscape)", "Solo vertical", "Cuadrada y rectangular"],
+    correct: 1,
+    explanation: "Word ofrece dos orientaciones: Vertical (Portrait) y Horizontal (Landscape)."
+  },
+  {
+    lesson: 4,
+    q: "Al trabajar con columnas, ¿qué insertas para forzar el texto a la siguiente columna?",
+    opts: ["Salto de página", "Salto de sección continuo", "Salto de columna", "Salto de línea"],
+    correct: 2,
+    explanation: "Un salto de columna mueve el cursor (y el texto posterior) al inicio de la siguiente columna."
+  },
+  {
+    lesson: 4,
+    q: "¿Qué tipo de marca de agua no está disponible directamente en Word?",
+    opts: ["Texto (ej. CONFIDENCIAL)", "Imagen", "Marca de agua animada", "Marca de agua en diagonal"],
+    correct: 2,
+    explanation: "Word permite marcas de agua de texto e imagen; no existen marcas de agua animadas en el procesador de textos."
+  },
+  {
+    lesson: 4,
+    q: "Para ver los saltos de página y sección insertados, ¿qué función activas?",
+    opts: ["Vista preliminar", "Mostrar todo (Ctrl+*)", "Modo lectura", "Esquema de documento"],
+    correct: 1,
+    explanation: "Ctrl+* (o el botón ¶ en Inicio) activa 'Mostrar todo', revelando saltos de página, sección, párrafos y otros caracteres ocultos."
+  },
+  {
+    lesson: 4,
+    q: "¿Desde dónde se inserta el número de página en un documento de Word?",
+    opts: ["Inicio → Párrafo", "Diseño de página → Fondo de página", "Insertar → Encabezado y pie de página → Número de página", "Vista → Regla"],
+    correct: 2,
+    explanation: "Los números de página se insertan desde Insertar → Número de página, con opciones de posición (inicio, fin, márgenes)."
+  },
+  {
+    lesson: 4,
+    q: "¿Los colores de fondo de página se imprimen siempre de manera predeterminada?",
+    opts: ["Sí, siempre", "No, por defecto no se imprimen", "Depende del tamaño del papel", "Solo si se activa en Vista"],
+    correct: 1,
+    explanation: "Por defecto, los colores/fondos de página no se imprimen. Para imprimirlos se debe habilitar en Opciones de Word → Mostrar → Imprimir colores e imágenes de fondo."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = new Array(questions.length).fill(null);
+let userAnswers = new Array(questions.length).fill(null);
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', (i===0 && tab==='guia') || (i===1 && tab==='quiz'));
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  if (tab === 'quiz') renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const letters = ['A','B','C','D'];
+  const total = questions.length;
+
+  // Progress
+  document.getElementById('progress-fill').style.width = ((current+1)/total*100)+'%';
+  document.getElementById('progress-text').textContent = `Pregunta ${current+1} de ${total}`;
+  document.getElementById('score-chip').textContent = `⭐ ${score}`;
+
+  const tag = q.lesson === 3
+    ? `<span class="q-tag tag-l3">Lección 3 · Texto y párrafos</span>`
+    : `<span class="q-tag tag-l4">Lección 4 · Documentos para impresión</span>`;
+
+  let optsHTML = q.opts.map((o,i) => {
+    let cls = 'option-btn';
+    const ans = answered[current];
+    if (ans !== null) {
+      if (i === q.correct) cls += ' correct';
+      else if (i === ans && ans !== q.correct) cls += ' wrong';
+      else cls += ' dimmed';
+    }
+    return `<button class="${cls}" onclick="selectAnswer(${i})" ${ans!==null?'disabled':''}>
+      <span class="opt-letter">${letters[i]}</span>${o}
+    </button>`;
+  }).join('');
+
+  const ans = answered[current];
+  let feedbackHTML = '';
+  if (ans !== null) {
+    if (ans === q.correct) {
+      feedbackHTML = `<div class="feedback-box ok show"><strong>✅ ¡Correcto!</strong>${q.explanation}</div>`;
+    } else {
+      feedbackHTML = `<div class="feedback-box nok show"><strong>❌ Incorrecto.</strong>${q.explanation}</div>`;
+    }
+  }
+
+  document.getElementById('question-container').innerHTML = `
+    <div class="question-card">
+      ${tag}
+      <div class="q-text">${current+1}. ${q.q}</div>
+      <div class="options">${optsHTML}</div>
+      ${feedbackHTML}
+    </div>`;
+
+  document.getElementById('btn-prev').disabled = current === 0;
+  const nextBtn = document.getElementById('btn-next');
+  if (current === total - 1) {
+    nextBtn.textContent = 'Ver resultados →';
+    nextBtn.disabled = ans === null;
+  } else {
+    nextBtn.textContent = 'Siguiente →';
+    nextBtn.disabled = ans === null;
+  }
+}
+
+function selectAnswer(idx) {
+  if (answered[current] !== null) return;
+  answered[current] = idx;
+  userAnswers[current] = idx;
+  if (idx === questions[current].correct) score++;
+  document.getElementById('score-chip').textContent = `⭐ ${score}`;
+  renderQuestion();
+}
+
+function nextQ() {
+  if (current === questions.length - 1) {
+    showResults();
+  } else {
+    current++;
+    renderQuestion();
+  }
+}
+
+function prevQ() {
+  if (current > 0) { current--; renderQuestion(); }
+}
+
+function showResults() {
+  document.getElementById('quiz-content').style.display = 'none';
+  const res = document.getElementById('results');
+  res.classList.add('show');
+
+  const total = questions.length;
+  const pct = Math.round(score/total*100);
+  const circumference = 2 * Math.PI * 62; // ~389.6
+
+  document.getElementById('result-num').textContent = `${score}/${total}`;
+  setTimeout(() => {
+    document.getElementById('circle-fill').style.strokeDasharray = `${circumference * pct/100} ${circumference}`;
+  }, 100);
+
+  let msg, sub;
+  if (pct >= 90) { msg = '🏆 ¡Excelente dominio!'; sub = 'Dominaste las lecciones 3 y 4. ¡Sigue así!'; }
+  else if (pct >= 70) { msg = '👍 ¡Muy bien!'; sub = 'Buen resultado. Repasa los temas fallados.'; }
+  else if (pct >= 50) { msg = '📖 Vas por buen camino'; sub = 'Repasa la guía de estudio y vuelve a intentarlo.'; }
+  else { msg = '💪 ¡Sigue estudiando!'; sub = 'Te recomendamos repasar la guía antes de repetir.'; }
+
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-sub').textContent = sub;
+
+  // Review list
+  const reviewHTML = questions.map((q,i) => {
+    const ua = userAnswers[i];
+    const ok = ua === q.correct;
+    return `<div class="review-item ${ok?'ri-correct':'ri-wrong'}">
+      <div class="ri-q">${i+1}. ${q.q}</div>
+      <div class="ri-a">
+        <span class="ri-tag">${ok?'✓ Correcta':'✗ Incorrecta'}</span>
+        ${ok ? q.opts[q.correct] : `Tu respuesta: <em>${ua!==null?q.opts[ua]:'Sin respuesta'}</em> · Correcta: <strong>${q.opts[q.correct]}</strong>`}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('review-list').innerHTML = reviewHTML;
+}
+
+function restartQuiz() {
+  current = 0; score = 0;
+  answered = new Array(questions.length).fill(null);
+  userAnswers = new Array(questions.length).fill(null);
+  document.getElementById('quiz-content').style.display = 'block';
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('circle-fill').style.strokeDasharray = '0 390';
+  renderQuestion();
+}
+
+// Init
+renderQuestion();
+</script>
+</body>
+</html>
